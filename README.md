@@ -6,6 +6,30 @@
 [![CodeFactor](https://www.codefactor.io/repository/github/playpro/coreprotect/badge)](https://www.codefactor.io/repository/github/playpro/coreprotect)
 [![Join us on Discord](https://img.shields.io/discord/348680641560313868.svg?label=&logo=discord&logoColor=ffffff&color=7389D8&labelColor=6A7EC2)](https://discord.gg/b4DZ4jy)
 
+## This fork: a daily build of upstream master, for Minecraft up to 26.3
+
+- **What is built.** [`sync-and-build.yml`](.github/workflows/sync-and-build.yml) checks out
+  upstream `PlayPro/CoreProtect` `master` every day, builds it and publishes the jar to the rolling
+  release [`latest-build`](https://github.com/froquefy/CoreProtect-DailyJar/releases/tag/latest-build).
+  This branch holds that workflow; the source tree beside it is upstream as of 2026-07-28 and is
+  not what is built.
+- **The version cap.** The Community Edition refuses to enable on a Minecraft version newer than
+  `ConfigHandler.LATEST_VERSION`. The build patches it to `99.99`, so a jar runs on a new
+  Minecraft version before upstream raises its own cap.
+- **Purpur 26.3.** Upstream `master` targets 26.3 since `68739a2` (2026-09-23: `paper-api`
+  `26.3.build.243-stable`, cap `26.3`); no release does yet (v24.1, 2026-09-24, caps at 26.2). A
+  jar built by this recipe from upstream `5704874` (CoreProtect 25.0) enabled on Purpur 26.3 build
+  2657 on 2026-11-28 with no warning, and logged, looked up, rolled back and restored blocks a
+  player broke and placed and blocks logged through its API (`logRemoval`, `logPlacement`):
+  mc_dev's scenario `tools/mcbot/scenarios/coreprotect-26-3.js`, 83 checks.
+- **Building it locally**, as the workflow does (JDK 25, Maven):
+
+  ```bash
+  git clone --depth 1 https://github.com/PlayPro/CoreProtect.git && cd CoreProtect
+  sed -i 's|public static final String LATEST_VERSION = "[^"]*";|public static final String LATEST_VERSION = "99.99";|' src/main/java/net/coreprotect/config/ConfigHandler.java
+  mvn -B -ntp -Dproject.branch=development clean package   # target/CoreProtect-<version>.jar
+  ```
+
 # CoreProtect
 
 CoreProtect is a fast, efficient data logging and anti-griefing tool. Inspect, lookup, rollback, and restore any amount of damage without impacting your server performance.
